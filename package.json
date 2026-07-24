@@ -1,0 +1,8 @@
+{
+  "name": "caddyfile-builder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

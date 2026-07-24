@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en" data-theme="corporate">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Build, format, and convert Caddy configurations locally in your browser.">
+    <title>Caddyfile Builder</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5.7.0/daisyui.css" rel="stylesheet" type="text/css">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5.7.0/themes.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <a class="brand" href="./" aria-label="Caddyfile Builder home">
+            <span class="brand-mark" aria-hidden="true">{ }</span>
+            <span>
+                <strong>Caddyfile Builder</strong>
+                <small>Local, readable, open source</small>
+            </span>
+        </a>
+        <div class="header-actions">
+            <span id="engine-status" class="engine-status" data-state="loading">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Loading Caddy tools…</span>
+            </span>
+            <button id="new-button" class="btn btn-ghost btn-sm" type="button">New</button>
+            <button id="upload-button" class="btn btn-outline btn-sm" type="button">Upload</button>
+            <button id="clear-draft-button" class="btn btn-ghost btn-sm" type="button">Clear draft</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+            <div class="welcome-copy">
+                <p class="eyebrow">Caddy configuration, without the guesswork</p>
+                <h1 id="welcome-title">Build a clean Caddyfile in your browser.</h1>
+                <p class="welcome-lede">
+                    Start with a common recipe or bring an existing config. Format it,
+                    check its syntax, and download a Caddyfile or native JSON—all without
+                    sending your configuration anywhere.
+                </p>
+                <div class="start-grid">
+                    <button id="start-builder-button" class="start-card" type="button">
+                        <span class="start-icon" aria-hidden="true">+</span>
+                        <span>
+                            <strong>Build from scratch</strong>
+                            <small>Use simple fields for common Caddy setups.</small>
+                        </span>
+                        <span class="start-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <button id="start-upload-button" class="start-card" type="button">
+                        <span class="start-icon" aria-hidden="true">↑</span>
+                        <span>
+                            <strong>Upload an existing file</strong>
+                            <small>Edit a Caddyfile, .caddyfile, or JSON config.</small>
+                        </span>
+                        <span class="start-arrow" aria-hidden="true">→</span>
+                    </button>
+                </div>
+                <button id="resume-button" class="resume-card hidden" type="button">
+                    <span>
+                        <strong>Resume your local draft</strong>
+                        <small id="resume-description">Continue where you left off on this device.</small>
+                    </span>
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+
+            <aside class="privacy-card">
+                <p class="privacy-kicker">Private by design</p>
+                <h2>Your config stays on this device.</h2>
+                <p>Files are read locally. The app has no backend and never uploads their contents.</p>
+                <div class="mini-code" aria-label="Example generated Caddyfile">
+                    <span class="code-muted">example.com</span> {
+                    <br>&nbsp;&nbsp;<span class="code-accent">reverse_proxy</span> localhost:3000
+                    <br>&nbsp;&nbsp;<span class="code-accent">encode</span> zstd gzip
+                    <br>}
+                </div>
+            </aside>
+        </section>
+
+        <section id="workspace" class="workspace hidden" aria-label="Configuration workspace">
+            <div class="workspace-topbar">
+                <div>
+                    <p id="workspace-kicker" class="eyebrow">Guided configuration</p>
+                    <h1 id="workspace-title">Build your Caddyfile</h1>
+                </div>
+                <p id="save-status" class="save-status" aria-live="polite">Saved locally</p>
+            </div>
+
+            <div class="workspace-tabs" role="tablist" aria-label="Configuration views">
+                <button class="workspace-tab active" id="builder-tab" data-view="builder" type="button" role="tab" aria-selected="true">Builder</button>
+                <button class="workspace-tab" id="caddyfile-tab" data-view="caddyfile" type="button" role="tab" aria-selected="false">Caddyfile</button>
+                <button class="workspace-tab" id="json-tab" data-view="json" type="button" role="tab" aria-selected="false">JSON</button>
+            </div>
+
+            <section id="builder-panel" class="builder-panel" role="tabpanel" aria-labelledby="builder-tab">
+                <div class="global-card">
+                    <div class="section-heading">
+                        <div>
+                            <p class="step-label">Global options</p>
+                            <h2>Defaults for this configuration</h2>
+                        </div>
+                        <p>Optional</p>
+                    </div>
+                    <div class="field-grid two-columns">
+                        <label class="field">
+                            <span>ACME email</span>
+                            <input id="global-email" class="input input-bordered" type="email" autocomplete="email" placeholder="admin@example.com">
+                            <small>Used for certificate account notices.</small>
+                        </label>
+                        <label class="toggle-field">
+                            <span>
+                                <strong>Debug logging</strong>
+                                <small>Enable verbose global logs.</small>
+                            </span>
+                            <input id="global-debug" class="toggle toggle-primary" type="checkbox">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="sites-heading">
+                    <div>
+                        <p class="step-label">Sites</p>
+                        <h2>What should Caddy serve?</h2>
+                    </div>
+                    <button id="add-site-button" class="btn btn-primary btn-sm" type="button">Add site</button>
+                </div>
+                <div id="site-list" class="site-list"></div>
+            </section>
+
+            <section id="output-panel" class="output-panel hidden" role="tabpanel" aria-labelledby="caddyfile-tab">
+                <div class="output-toolbar">
+                    <div>
+                        <span id="output-kind" class="format-badge">Caddyfile</span>
+                        <span id="editor-mode-label" class="mode-label">Generated preview</span>
+                    </div>
+                    <div class="output-actions">
+                        <button id="edit-manually-button" class="btn btn-outline btn-sm" type="button">Edit manually</button>
+                        <button id="format-button" class="btn btn-ghost btn-sm" type="button">Format</button>
+                        <button id="check-button" class="btn btn-ghost btn-sm" type="button">Check syntax</button>
+                        <button id="copy-button" class="btn btn-ghost btn-sm" type="button">Copy</button>
+                        <button id="download-button" class="btn btn-primary btn-sm" type="button">Download</button>
+                    </div>
+                </div>
+                <label class="editor-label" for="config-editor">
+                    <span id="editor-label-text">Generated Caddyfile</span>
+                    <span id="cursor-position">Ln 1, Col 1</span>
+                </label>
+                <textarea id="config-editor" class="config-editor" spellcheck="false" readonly></textarea>
+                <div id="message-panel" class="message-panel info" role="status" aria-live="polite">
+                    Generated previews are read-only. Choose “Edit manually” to make free-form changes.
+                </div>
+                <p class="validation-note">
+                    Syntax checks use Caddy’s config adapter. Run <code>caddy validate</code>
+                    on the destination server for provisioning-dependent validation.
+                </p>
+            </section>
+        </section>
+    </main>
+
+    <footer>
+        <p>Built for the Caddy community. Your configuration never leaves your browser.</p>
+        <a href="https://github.com/Connel101/caddyfile-builder">View source on GitHub</a>
+    </footer>
+
+    <input id="file-input" class="hidden" type="file" accept=".json,.caddyfile,Caddyfile,text/plain,application/json">
+
+    <dialog id="confirm-dialog" class="modal">
+        <div class="modal-box">
+            <h2 id="confirm-title">Start a new configuration?</h2>
+            <p id="confirm-message">Your current local draft will be replaced.</p>
+            <div class="modal-action">
+                <form method="dialog">
+                    <button class="btn btn-ghost" value="cancel">Cancel</button>
+                    <button id="confirm-action" class="btn btn-primary" value="confirm">Continue</button>
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="./wasm_exec.js"></script>
+    <script type="module" src="./js/app.js"></script>
+</body>
+</html>
